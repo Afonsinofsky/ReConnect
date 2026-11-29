@@ -1,0 +1,145 @@
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
+// Pinos válidos no ESP32-C6-WROOM-1
+const int pinoBotao = 9; // GPIO 9 é o botão físico BOOT da própria placa ESP32-C6!
+const int pinoLed = 8;   // GPIO 8 é o LED RGB integrado na placa ESP32-C6
+
+#define SERVICE_UUID           "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+#define CHARACTERISTIC_UUID_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
+#define CHARACTERISTIC_UUID_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+
+BLEServer *pServer = NULL;
+BLECharacteristic *pTxCharacteristic;
+bool deviceConnected = false;
+
+bool aPiscar = false;
+unsigned long inicioPiscar = 0;
+const unsigned long duracaoTotalPiscar = 3000UL;
+unsigned long ultimoToggleLed = 0;
+const unsigned long intervaloPiscar = 200UL;
+bool estadoLed = false;
+
+int estadoBotaoEstavel = HIGH;
+int ultimoEstadoBotao = HIGH;
+unsigned long ultimoDebounce = 0;
+const unsigned long atrasoDebounce = 50UL;
+
+void definirCorLed(bool ligar) {
+  if (ligar) {
+    rgbLedWrite(pinoLed, 0, 0, 60); // Acende o LED integrado a azul
+  } else {
+    rgbLedWrite(pinoLed, 0, 0, 0);  // Apaga o LED
+  }
+}
+
+class MyServerCallbacks: public BLEServerCallbacks {
+  void onConnect(BLEServer* pServer) {
+    deviceConnected = true;
+    Serial.println("BLE: iPhone conectado!");
+  }
+  void onDisconnect(BLEServer* pServer) {
+    deviceConnected = false;
+    Serial.println("BLE: iPhone desconectado.");
+    BLEDevice::startAdvertising();
+  }
+};
+
+class MyCallbacks: public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *pCharacteristic) {
+    String rxValue = pCharacteristic->getValue();
+    if (rxValue.length() > 0) {
+      Serial.print("Recebido via BLE: ");
+      Serial.println(rxValue);
+
+      if (rxValue.indexOf("VIBRAR") != -1 || rxValue.indexOf("PISCAR") != -1) {
+        aPiscar = true;
+        inicioPiscar = millis();
+        ultimoToggleLed = millis();
+        estadoLed = true;
+        definirCorLed(true);
+        Serial.println("LED a piscar por 3 segundos...");
+      }
+    }
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500); // Pausa para dar tempo ao USB nativo do ESP32-C6 ligar ao PC
+
+  pinMode(pinoBotao, INPUT_PULLUP);
+  definirCorLed(false);
+
+  BLEDevice::init("RE-CONNECT-1");
+  pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
+
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+
+  pTxCharacteristic = pService->createCharacteristic(
+                        CHARACTERISTIC_UUID_TX,
+                        BLECharacteristic::PROPERTY_NOTIFY
+                      );
+  pTxCharacteristic->addDescriptor(new BLE2902());
+
+  BLECharacteristic *pRxCharacteristic = pService->createCharacteristic(
+                                           CHARACTERISTIC_UUID_RX,
+                                           BLECharacteristic::PROPERTY_WRITE
+                                         );
+  pRxCharacteristic->setCallbacks(new MyCallbacks());
+
+  pService->start();
+
+  // Força o nome e o serviço a aparecerem no iPhone
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setScanResponse(true);
+  BLEDevice::startAdvertising();
+
+  Serial.println("ESP32-C6 pronto! A aguardar ligacao BLE no iPhone...");
+}
+
+void loop() {
+  unsigned long agora = millis();
+
+  // 1. Leitura do botão (podes usar o botão BOOT da própria placa!)
+  int leituraAtual = digitalRead(pinoBotao);
+  if (leituraAtual != ultimoEstadoBotao) {
+    ultimoDebounce = agora;
+  }
+
+  if ((agora - ultimoDebounce) >= atrasoDebounce) {
+    if (leituraAtual != estadoBotaoEstavel) {
+      estadoBotaoEstavel = leituraAtual;
+
+      if (estadoBotaoEstavel == LOW) {
+        Serial.println("Botao clicado!");
+        if (deviceConnected) {
+          pTxCharacteristic->setValue("ALERTA_BOTAO\n");
+          pTxCharacteristic->notify();
+          Serial.println("Enviado 'ALERTA_BOTAO' para o iPhone.");
+        } else {
+          Serial.println("Aviso: nenhum iPhone conectado.");
+        }
+      }
+    }
+  }
+  ultimoEstadoBotao = leituraAtual;
+
+  // 2. Faz o LED RGB integrado piscar durante 3 segundos
+  if (aPiscar) {
+    if (agora - inicioPiscar >= duracaoTotalPiscar) {
+      aPiscar = false;
+      estadoLed = false;
+      definirCorLed(false);
+      Serial.println("Piscar terminado.");
+    } else if (agora - ultimoToggleLed >= intervaloPiscar) {
+      ultimoToggleLed = agora;
+      estadoLed = !estadoLed;
+      definirCorLed(estadoLed);
+    }
+  }
+}
