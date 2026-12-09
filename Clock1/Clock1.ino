@@ -4,6 +4,7 @@
 #include <Wire.h>
 #include "ICM20600.h"
 
+
 // --- Configuração OLED 128x128 com LovyanGFX (4-Wire SPI) ---
 #define PIN_SCK 6
 #define PIN_DATA 7
@@ -12,7 +13,11 @@
 #define PIN_RESET 15
 #define SDA_PIN 0
 #define SCL_PIN 1
-
+#ifdef RGB_BUILTIN
+#define RGB_LED_PIN RGB_BUILTIN
+#else
+#define RGB_LED_PIN 8  // GPIO 8 é o pino habitual do LED RGB em várias placas ESP32-C6
+#endif
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 128
 
@@ -96,6 +101,42 @@ uint32_t gray16(uint8_t level) {
   return lcd.color888(v, v, v);
 }
 
+// ------------------------------------------app setup1
+#include <NimBLEDevice.h>
+#define DEVICE_NAME "ESP32C6_Notif"
+#define SERVICE_UUID "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+#define CHARACTERISTIC_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
+NimBLEServer* pServer = NULL;
+bool deviceConnected = false;
+bool oldDeviceConnected = false;
+bool numon = false;
+class ServerCallbacks : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
+    deviceConnected = true;
+  }
+  void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
+    deviceConnected = false;
+  }
+};
+class RxCallbacks : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* pCharacteristic, NimBLEConnInfo& connInfo) override {
+    NimBLEAttValue rxValue = pCharacteristic->getValue();
+    if (rxValue.length() > 0) {
+      canvas.fillSprite(gray16(0));
+      numon = true;
+      canvas.setFont(&fonts::Font0);
+      canvas.setTextSize(7);
+      canvas.setTextColor(gray16(13));
+      canvas.setTextDatum(textdatum_t::middle_center);
+
+      char buf[9];
+      snprintf(buf, sizeof(buf), rxValue.c_str());
+      canvas.drawString(buf, CX, CY);
+    }
+  }
+};
+
+
 void setInitialClock(int hour, int minute, int second) {
   struct tm t = {};
   t.tm_hour = hour;
@@ -149,15 +190,18 @@ void drawClockFace() {
 }
 
 void drawAnalogClock(int hours, int minutes, int seconds) {
+  lcd.wakeup();
+  canvas.pushSprite(0, 0);
   if (seconds == 0)
     canvas.fillSprite(gray16(0));
   drawClockFace();
 
   int h12 = hours % 12;
-for(int i=0;i<seconds;i++){
-  float secAngle = i * 6.0f;
-  // Ponteiro dos segundos (nível 5 - cinzento discreto)
-  drawHand(CX, CY, secAngle, RADIUS - 12, 15);}
+  for (int i = 0; i < seconds; i++) {
+    float secAngle = i * 6.0f;
+    // Ponteiro dos segundos (nível 5 - cinzento discreto)
+    drawHand(CX, CY, secAngle, RADIUS - 12, 15);
+  }
   float minAngle = minutes * 6.0f;
   float hourAngle = (h12 + minutes / 60.0f) * 30.0f;
 
@@ -188,12 +232,32 @@ void setup() {
   lcd.setRotation(0);
   lcd.setBrightness(255);  // Contraste/brilho geral (0..255)
   Wire.begin(SDA_PIN, SCL_PIN);
-
+  rgbLedWrite(RGB_LED_PIN, 0, 0, 0);
   canvas.setColorDepth(8);
   canvas.createSprite(SCREEN_WIDTH, SCREEN_HEIGHT);
 
   setInitialClock(START_HOUR, START_MINUTE, START_SECOND);
   icm20600.initialize();
+
+  // ------------------app 2
+
+  NimBLEDevice::init(DEVICE_NAME);
+  pServer = NimBLEDevice::createServer();
+  pServer->setCallbacks(new ServerCallbacks());
+
+  NimBLEService* pService = pServer->createService(SERVICE_UUID);
+  NimBLECharacteristic* pRxCharacteristic = pService->createCharacteristic(
+    CHARACTERISTIC_RX,
+    NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR);
+  pRxCharacteristic->setCallbacks(new RxCallbacks());
+
+  pService->start();
+
+  NimBLEAdvertising* pAdvertising = NimBLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->enableScanResponse(true);
+  pAdvertising->setName(DEVICE_NAME);  // <-- OBRIGATÓRIO na NimBLE v2.x!
+  pAdvertising->start();
 }
 
 void loop() {
@@ -203,19 +267,36 @@ void loop() {
   static int lastSecond = -1;
   int h, m, s;
   getInternalTime(h, m, s);
+  //------------------- app 3
+
+  if (!deviceConnected && oldDeviceConnected) {
+    NimBLEDevice::startAdvertising();
+    oldDeviceConnected = deviceConnected;
+  }
+  if (deviceConnected && !oldDeviceConnected) {
+    oldDeviceConnected = deviceConnected;
+  }
 
   float roll = atan2(accY, accZ) * 180.0 / PI;
   float pitch = atan2(-accX, sqrt(accY * accY + accZ * accZ)) * 180.0 / PI;
-  if (pitch < 40 && pitch > -40 && roll < 50 && roll > -50) {
-    if (s != lastSecond) {
-      lastSecond = s;
-      drawAnalogClock(h, m, s);
-      drawDigitalClock(h, m, s);
+  if (numon == true) {
+    lcd.wakeup();
+    canvas.pushSprite(0, 0);
+    delay(5000);
+    numon = false;
+    canvas.fillSprite(gray16(0));
+    canvas.pushSprite(0, 0);
+  } else {
+    if ((pitch < 40 && pitch > -40) && (roll < -140 or roll > 140)) {
+      if (s != lastSecond) {
+        lastSecond = s;
+        drawAnalogClock(h, m, s);
+        drawDigitalClock(h, m, s);
+      }
+    } else {
+      canvas.fillSprite(0);
+      lcd.sleep();
     }
   }
-  else{
-  canvas.fillSprite(0);
-  canvas.pushSprite(0, 0);}
-
   delay(50);
 }
