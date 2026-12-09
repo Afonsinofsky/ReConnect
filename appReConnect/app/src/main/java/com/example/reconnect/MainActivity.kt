@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -46,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.reconnect.ui.theme.ReConnectTheme
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
 
@@ -66,9 +69,10 @@ class MainActivity : ComponentActivity() {
         bleManager = BleHolder.getOrCreate(applicationContext)
         notificationAccessEnabled = isNotificationServiceEnabled()
 
-        checkAndRequestPermissions()
+        val requestedPermissions = checkAndRequestPermissions()
 
-        if (!notificationAccessEnabled) {
+        // Só abre automaticamente as definições se não houver diálogo de permissões aberto
+        if (!notificationAccessEnabled && !requestedPermissions) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
@@ -94,7 +98,7 @@ class MainActivity : ComponentActivity() {
         bleManager.scanAndConnect()
     }
 
-    private fun checkAndRequestPermissions() {
+    private fun checkAndRequestPermissions(): Boolean {
         val permissionsList = mutableListOf(
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_PHONE_STATE,
@@ -115,7 +119,9 @@ class MainActivity : ComponentActivity() {
 
         if (missingPermissions.isNotEmpty()) {
             requestPermissionsLauncher.launch(missingPermissions.toTypedArray())
+            return true
         }
+        return false
     }
 
     private fun isNotificationServiceEnabled(): Boolean {
@@ -128,7 +134,7 @@ class MainActivity : ComponentActivity() {
 object BleHolder {
     @SuppressLint("StaticFieldLeak")
     @Volatile
-    var bleManager: BleNotifierManager? = null
+    private var bleManager: BleNotifierManager? = null
 
     fun getOrCreate(context: Context): BleNotifierManager {
         return bleManager ?: synchronized(this) {
@@ -149,10 +155,25 @@ fun MainScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val connectionState by bleManager.connectionState.collectAsState()
+    val connectedDeviceName by bleManager.connectedDeviceName.collectAsState()
     val lastSentSlot by bleManager.lastSentSlot.collectAsState()
 
     val phoneNumbers = remember {
         mutableStateListOf(*PhoneMapping.getAll(context).toTypedArray())
+    }
+    var deviceName by remember {
+        mutableStateOf(PhoneMapping.getDeviceName(context))
+    }
+    var isFirstComposition by remember { mutableStateOf(true) }
+
+    // Se o utilizador alterar o nome do ESP e não carregar em "Ligar", reinicia o scan após uma breve pausa
+    LaunchedEffect(deviceName) {
+        if (isFirstComposition) {
+            isFirstComposition = false
+            return@LaunchedEffect
+        }
+        delay(800.milliseconds)
+        bleManager.restartScan()
     }
 
     Column(
@@ -167,10 +188,15 @@ fun MainScreen(
             modifier = Modifier.padding(bottom = 4.dp),
         )
 
-        val statusLine = if (lastSentSlot != null) {
-            "${connectionState.label}  •  Último enviado: $lastSentSlot"
+        val baseStatus = if (connectedDeviceName != null) {
+            "${connectionState.label} ($connectedDeviceName)"
         } else {
             connectionState.label
+        }
+        val statusLine = if (lastSentSlot != null) {
+            "$baseStatus  •  Último enviado: $lastSentSlot"
+        } else {
+            baseStatus
         }
         Text(
             text = statusLine,
@@ -191,6 +217,45 @@ fun MainScreen(
                     .padding(bottom = 12.dp),
             ) {
                 Text("Ativar acesso às notificações")
+            }
+        }
+
+        // Campo para escolher o nome BLE do dispositivo ESP a emparelhar
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+        ) {
+            OutlinedTextField(
+                value = deviceName,
+                onValueChange = { newName ->
+                    deviceName = newName
+                    PhoneMapping.setDeviceName(context, newName)
+                },
+                label = { Text("Nome do dispositivo ESP") },
+                placeholder = { Text(PhoneMapping.DEFAULT_DEVICE_NAME) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        bleManager.restartScan()
+                    },
+                ),
+                modifier = Modifier.weight(1f),
+            )
+
+            Button(
+                onClick = {
+                    focusManager.clearFocus()
+                    bleManager.restartScan()
+                },
+            ) {
+                Text("Ligar")
             }
         }
 
@@ -224,11 +289,12 @@ fun PhoneSlotRow(
     slot: Int,
     phone: String,
     onPhoneChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onDone: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Text(
             text = slot.toString(),

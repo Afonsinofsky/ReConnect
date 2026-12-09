@@ -9,7 +9,9 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
@@ -29,9 +31,9 @@ enum class BleConnectionState(val label: String) {
     DISCONNECTED("BLE: Desconectado"),
     NO_PERMISSION("BLE: Sem permissão Bluetooth"),
     BLUETOOTH_OFF("BLE: Bluetooth desligado"),
-    SCANNING("BLE: A procurar ESP32-C6..."),
-    CONNECTING("BLE: A ligar ao ESP32-C6..."),
-    CONNECTED("BLE: Conectado ao ESP32-C6"),
+    SCANNING("BLE: A procurar ESP..."),
+    CONNECTING("BLE: A ligar ao ESP..."),
+    CONNECTED("BLE: Conectado"),
 }
 
 class BleNotifierManager(context: Context) {
@@ -45,11 +47,11 @@ class BleNotifierManager(context: Context) {
     // UUIDs correspondentes ao Nordic UART Service configurado no ESP32-C6
     private val serviceUuid = UUID.fromString("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
     private val characteristicUuidRx = UUID.fromString("6E400002-B5A3-F393-E0A9-E50E24DCCA9E")
-    private val targetDeviceName = "ESP32C6_Notif"
 
     private var bluetoothGatt: BluetoothGatt? = null
     private var targetCharacteristic: BluetoothGattCharacteristic? = null
     private var isScanning = false
+    private var isConnecting = false
 
     // Fila simples para não perder o slot se o BLE ainda estiver a ligar
     @Volatile
@@ -57,6 +59,9 @@ class BleNotifierManager(context: Context) {
 
     private val _connectionState = MutableStateFlow(BleConnectionState.DISCONNECTED)
     val connectionState: StateFlow<BleConnectionState> = _connectionState.asStateFlow()
+
+    private val _connectedDeviceName = MutableStateFlow<String?>(null)
+    val connectedDeviceName: StateFlow<String?> = _connectedDeviceName.asStateFlow()
 
     private val _lastSentSlot = MutableStateFlow<Int?>(null)
     val lastSentSlot: StateFlow<Int?> = _lastSentSlot.asStateFlow()
@@ -67,7 +72,16 @@ class BleNotifierManager(context: Context) {
         }
     }
 
-    fun hasBlePermissions(): Boolean {
+    private val connectTimeoutRunnable = Runnable {
+        if (isConnecting && (targetCharacteristic == null)) {
+            Log.w("BLE", "Timeout ao ligar ao ESP — a reiniciar scan...")
+            closeGattSafely()
+            _connectionState.value = BleConnectionState.DISCONNECTED
+            scheduleReconnect(1_000L)
+        }
+    }
+
+    private fun hasBlePermissions(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) &&
                 (ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED)
@@ -80,19 +94,35 @@ class BleNotifierManager(context: Context) {
         @SuppressLint("MissingPermission")
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             if (!hasBlePermissions()) return
+            if (isConnecting || (targetCharacteristic != null)) return
 
             val device = result.device
-            val advertisedName = result.scanRecord?.deviceName ?: device.name
+            val targetName = PhoneMapping.getEffectiveDeviceName(appContext)
+            val scanRecordName = result.scanRecord?.deviceName
+            val cachedName = device.name
             val hasServiceUuid = result.scanRecord?.serviceUuids
                 ?.contains(ParcelUuid(serviceUuid)) == true
 
-            // Reconhece pelo nome OU pelo UUID do serviço (caso a NimBLE v2 omita o nome)
-            if ((advertisedName == targetDeviceName) || hasServiceUuid) {
-                Log.d("BLE", "ESP32-C6 encontrado: ${device.address} (nome=$advertisedName)")
+            val nameMatches = scanRecordName.equals(targetName, ignoreCase = true) ||
+                cachedName.equals(targetName, ignoreCase = true)
+
+            // Aceita se o nome coincidir, OU se tiver o UUID do serviço quando:
+            // - o dispositivo não anunciou nome no pacote BLE (ex.: NimBLE v2 sem setName), ou
+            // - o utilizador está com o nome padrão configurado.
+            val matchesDevice = nameMatches ||
+                (hasServiceUuid && (scanRecordName.isNullOrBlank() || (targetName == PhoneMapping.DEFAULT_DEVICE_NAME)))
+
+            if (matchesDevice) {
+                val displayName = scanRecordName ?: cachedName ?: device.address
+                Log.d("BLE", "ESP encontrado: ${device.address} (nome=$displayName, uuid=$hasServiceUuid)")
                 stopScanSafely()
+                closeGattSafely()
+                isConnecting = true
+                _connectedDeviceName.value = displayName
                 _connectionState.value = BleConnectionState.CONNECTING
+                mainHandler.postDelayed(connectTimeoutRunnable, 10_000L)
                 @Suppress("DEPRECATION")
-                device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+                bluetoothGatt = device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
             }
         }
 
@@ -117,6 +147,23 @@ class BleNotifierManager(context: Context) {
         }
     }
 
+    @SuppressLint("MissingPermission")
+    private fun closeGattSafely() {
+        mainHandler.removeCallbacks(connectTimeoutRunnable)
+        isConnecting = false
+        targetCharacteristic = null
+        val gatt = bluetoothGatt
+        bluetoothGatt = null
+        if ((gatt != null) && hasBlePermissions()) {
+            try {
+                gatt.disconnect()
+                gatt.close()
+            } catch (e: SecurityException) {
+                Log.w("BLE", "Erro ao fechar GATT: ${e.message}")
+            }
+        }
+    }
+
     private fun scheduleReconnect(delayMs: Long = 1_500L) {
         mainHandler.removeCallbacks(reconnectRunnable)
         mainHandler.postDelayed(reconnectRunnable, delayMs)
@@ -131,7 +178,7 @@ class BleNotifierManager(context: Context) {
             _connectionState.value = BleConnectionState.CONNECTED
             return
         }
-        if (isScanning) return
+        if (isScanning || isConnecting) return
 
         val adapter = bluetoothAdapter
         if ((adapter == null) || !adapter.isEnabled) {
@@ -150,13 +197,20 @@ class BleNotifierManager(context: Context) {
         }
 
         try {
+            val targetName = PhoneMapping.getEffectiveDeviceName(appContext)
+            // Filtros permitem que o scan continue a funcionar mesmo com o ecrã desligado
+            val filters = listOf(
+                ScanFilter.Builder().setServiceUuid(ParcelUuid(serviceUuid)).build(),
+                ScanFilter.Builder().setDeviceName(targetName).build(),
+            )
             val settings = ScanSettings.Builder()
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .build()
             isScanning = true
+            _connectedDeviceName.value = null
             _connectionState.value = BleConnectionState.SCANNING
-            scanner.startScan(null, settings, scanCallback)
-            Log.d("BLE", "Scan BLE iniciado para $targetDeviceName")
+            scanner.startScan(filters, settings, scanCallback)
+            Log.d("BLE", "Scan BLE iniciado para '$targetName'")
         } catch (e: SecurityException) {
             isScanning = false
             _connectionState.value = BleConnectionState.NO_PERMISSION
@@ -170,36 +224,48 @@ class BleNotifierManager(context: Context) {
             if (!hasBlePermissions()) return
 
             if (newState == BluetoothProfile.STATE_CONNECTED) {
-                Log.d("BLE", "Conectado ao ESP32-C6. A descobrir serviços...")
+                Log.d("BLE", "Conectado ao GATT (status=$status). A descobrir serviços...")
                 bluetoothGatt = gatt
-                gatt.discoverServices()
+                if (!gatt.discoverServices()) {
+                    Log.w("BLE", "Falha ao iniciar descoberta de serviços.")
+                    closeGattSafely()
+                    _connectionState.value = BleConnectionState.DISCONNECTED
+                    scheduleReconnect()
+                }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                Log.d("BLE", "Desconectado do ESP32-C6 (status=$status). A reagendar scan...")
-                bluetoothGatt = null
-                targetCharacteristic = null
+                Log.d("BLE", "Desconectado do ESP (status=$status). A reagendar scan...")
+                closeGattSafely()
+                _connectedDeviceName.value = null
                 _connectionState.value = BleConnectionState.DISCONNECTED
-                gatt.close()
                 scheduleReconnect()
             }
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+            mainHandler.removeCallbacks(connectTimeoutRunnable)
+            isConnecting = false
+
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 val service = gatt.getService(serviceUuid)
                 val rxChar = service?.getCharacteristic(characteristicUuidRx)
                 targetCharacteristic = rxChar
                 if (rxChar != null) {
                     _connectionState.value = BleConnectionState.CONNECTED
-                    Log.d("BLE", "Pronto para enviar slots (0-9) para o ESP32-C6.")
+                    Log.d("BLE", "Pronto para enviar slots (0-9) para o ESP.")
                     val queued = pendingSlot
                     pendingSlot = null
                     queued?.let { sendSlot(it) }
-                } else {
-                    Log.w("BLE", "Serviço encontrado, mas característica RX não existe.")
+                    return
                 }
+                Log.w("BLE", "Serviço encontrado, mas característica RX não existe.")
             } else {
                 Log.w("BLE", "Falha ao descobrir serviços: status=$status")
             }
+
+            closeGattSafely()
+            _connectedDeviceName.value = null
+            _connectionState.value = BleConnectionState.DISCONNECTED
+            scheduleReconnect(2_000L)
         }
     }
 
@@ -228,8 +294,8 @@ class BleNotifierManager(context: Context) {
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            gatt.writeCharacteristic(characteristic, bytes, writeType)
+        val writeInitiated = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(characteristic, bytes, writeType) == BluetoothStatusCodes.SUCCESS
         } else {
             @Suppress("DEPRECATION")
             characteristic.value = bytes
@@ -238,21 +304,23 @@ class BleNotifierManager(context: Context) {
             gatt.writeCharacteristic(characteristic)
         }
 
-        _lastSentSlot.value = slot
-        Log.d("BLE", "Slot enviado via BLE: $slot")
+        if (writeInitiated) {
+            _lastSentSlot.value = slot
+            Log.d("BLE", "Slot enviado via BLE: $slot")
+        } else {
+            Log.w("BLE", "Falha ao escrever slot $slot via BLE — a guardar na fila e reconectar...")
+            pendingSlot = slot
+            restartScan()
+        }
     }
 
-    @Suppress("unused")
-    @SuppressLint("MissingPermission")
-    fun disconnect() {
+    /** Reinicia a ligação BLE quando o utilizador altera o nome do dispositivo ESP. */
+    fun restartScan() {
         mainHandler.removeCallbacks(reconnectRunnable)
         stopScanSafely()
-        if (hasBlePermissions()) {
-            bluetoothGatt?.disconnect()
-            bluetoothGatt?.close()
-        }
-        bluetoothGatt = null
-        targetCharacteristic = null
+        closeGattSafely()
+        _connectedDeviceName.value = null
         _connectionState.value = BleConnectionState.DISCONNECTED
+        scanAndConnect()
     }
 }

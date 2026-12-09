@@ -12,10 +12,25 @@ object PhoneMapping {
 
     private const val PREFS_NAME = "phone_mapping_prefs"
     private const val KEY_PREFIX = "slot_"
+    private const val KEY_DEVICE_NAME = "esp_device_name"
     const val SLOT_COUNT = 10
+    const val DEFAULT_DEVICE_NAME = "ESP32C6_Notif"
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** Guarda o nome do dispositivo BLE (ESP32) a emparelhar. */
+    fun setDeviceName(context: Context, name: String) {
+        prefs(context).edit { putString(KEY_DEVICE_NAME, name) }
+    }
+
+    /** Lê o nome configurado para o dispositivo ESP32. */
+    fun getDeviceName(context: Context): String =
+        prefs(context).getString(KEY_DEVICE_NAME, DEFAULT_DEVICE_NAME) ?: DEFAULT_DEVICE_NAME
+
+    /** Devolve o nome efetivo para o scan (usa o padrão se estiver em branco). */
+    fun getEffectiveDeviceName(context: Context): String =
+        getDeviceName(context).trim().ifEmpty { DEFAULT_DEVICE_NAME }
 
     /** Guarda o número de telefone para um slot (0-9). */
     fun setPhone(context: Context, slot: Int, phone: String) {

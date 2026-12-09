@@ -145,11 +145,7 @@ class AutomationNotificationService : NotificationListenerService() {
         }
 
         people?.forEach { person ->
-            person.uri?.let { parseContactUriString(it, phoneCandidates, contactUris) }
-            person.name?.toString()?.takeIf { it.isNotBlank() }?.let {
-                addNameVariants(it, contactNames)
-                phoneCandidates.addAll(extractPhoneNumbers(it))
-            }
+            collectPerson(person, phoneCandidates, contactNames, contactUris)
         }
     }
 
@@ -176,11 +172,7 @@ class AutomationNotificationService : NotificationListenerService() {
                     @Suppress("DEPRECATION")
                     msgBundle.getParcelable("sender_person")
                 }
-                senderPerson?.uri?.let { parseContactUriString(it, phoneCandidates, contactUris) }
-                senderPerson?.name?.toString()?.takeIf { it.isNotBlank() }?.let {
-                    addNameVariants(it, contactNames)
-                    phoneCandidates.addAll(extractPhoneNumbers(it))
-                }
+                senderPerson?.let { collectPerson(it, phoneCandidates, contactNames, contactUris) }
             }
 
             msgBundle.getCharSequence("sender")?.toString()?.takeIf { it.isNotBlank() }?.let {
@@ -191,6 +183,20 @@ class AutomationNotificationService : NotificationListenerService() {
             msgBundle.getCharSequence("text")?.toString()?.let {
                 phoneCandidates.addAll(extractPhoneNumbers(it))
             }
+        }
+    }
+
+    private fun collectPerson(
+        person: Person,
+        phoneCandidates: MutableList<String>,
+        contactNames: MutableList<String>,
+        contactUris: MutableList<Uri>,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        person.uri?.let { parseContactUriString(it, phoneCandidates, contactUris) }
+        person.name?.toString()?.takeIf { it.isNotBlank() }?.let {
+            addNameVariants(it, contactNames)
+            phoneCandidates.addAll(extractPhoneNumbers(it))
         }
     }
 
