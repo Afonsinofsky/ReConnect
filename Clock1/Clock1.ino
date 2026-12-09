@@ -10,8 +10,8 @@
 #define PIN_CS 5
 #define PIN_DC 23
 #define PIN_RESET 15
-#define SDA_PIN 1
-#define SCL_PIN 0
+#define SDA_PIN 0
+#define SCL_PIN 1
 
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 128
