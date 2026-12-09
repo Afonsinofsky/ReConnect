@@ -1,0 +1,8 @@
+com.example.reconnect.app-pngs-0 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\build\generated\res\pngs\debug
+com.example.reconnect.app-updated_navigation_xml-1 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\build\generated\updated_navigation_xml\debug
+com.example.reconnect.app-packageDebugResources-2 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.example.reconnect.app-packageDebugResources-3 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.example.reconnect.app-debug-4 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.example.reconnect.app-debug-5 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\debug\res
+com.example.reconnect.app-main-6 C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\res
+gradleHome-0 C:\Users\Afonsinofsky\.gradle

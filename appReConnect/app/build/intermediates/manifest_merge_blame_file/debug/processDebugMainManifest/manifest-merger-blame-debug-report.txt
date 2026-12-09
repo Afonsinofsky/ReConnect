@@ -1,0 +1,277 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.reconnect"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="24"
+8-->INJECTED
+9        android:targetSdkVersion="37" />
+9-->INJECTED
+10
+11    <!-- Declaração opcional: Informa a Play Store que a app usa BLE -->
+12    <uses-feature
+12-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:6:5-90
+13        android:name="android.hardware.bluetooth_le"
+13-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:6:19-63
+14        android:required="true" />
+14-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:6:64-87
+15    <uses-feature
+15-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:7:5-88
+16        android:name="android.hardware.telephony"
+16-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:7:19-60
+17        android:required="false" />
+17-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:7:61-85
+18
+19    <!-- Permissões de Bluetooth necessárias -->
+20    <uses-permission
+20-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:10:5-95
+21        android:name="android.permission.BLUETOOTH"
+21-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:10:22-65
+22        android:maxSdkVersion="30" />
+22-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:10:66-92
+23    <uses-permission
+23-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:11:5-101
+24        android:name="android.permission.BLUETOOTH_ADMIN"
+24-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:11:22-71
+25        android:maxSdkVersion="30" />
+25-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:11:72-98
+26
+27    <!-- Permissões modernas para Android 12+ (API 31+) -->
+28    <uses-permission
+28-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:14:5-16:31
+29        android:name="android.permission.BLUETOOTH_SCAN"
+29-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:14:22-70
+30        android:usesPermissionFlags="neverForLocation" />
+30-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:15:9-55
+31    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+31-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:17:5-76
+31-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:17:22-73
+32
+33    <!-- Localização necessária apenas para scan BLE em versões antigas -->
+34    <uses-permission
+34-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:20:5-106
+35        android:name="android.permission.ACCESS_FINE_LOCATION"
+35-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:20:22-76
+36        android:maxSdkVersion="30" />
+36-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:20:77-103
+37
+38    <!-- Permissões para identificar números de telefone em chamadas, SMS e contactos -->
+39    <uses-permission android:name="android.permission.READ_CONTACTS" />
+39-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:23:5-72
+39-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:23:22-69
+40    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+40-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:24:5-75
+40-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:24:22-72
+41    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+41-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:25:5-72
+41-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:25:22-69
+42    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+42-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:26:5-70
+42-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:26:22-67
+43
+44    <permission
+44-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:22:5-24:47
+45        android:name="com.example.reconnect.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+45-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:23:9-81
+46        android:protectionLevel="signature" />
+46-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:24:9-44
+47
+48    <uses-permission android:name="com.example.reconnect.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+48-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:26:5-97
+48-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:26:22-94
+49
+50    <application
+50-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:28:5-79:19
+51        android:allowBackup="true"
+51-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:29:9-35
+52        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+52-->[androidx.core:core:1.16.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\949c8106962d713b6ab5ce378d3cea59\transformed\core-1.16.0\AndroidManifest.xml:28:18-86
+53        android:dataExtractionRules="@xml/data_extraction_rules"
+53-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:30:9-65
+54        android:debuggable="true"
+55        android:extractNativeLibs="false"
+55-->INJECTED
+56        android:fullBackupContent="@xml/backup_rules"
+56-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:31:9-54
+57        android:icon="@mipmap/ic_launcher"
+57-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:32:9-43
+58        android:label="@string/app_name"
+58-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:33:9-41
+59        android:roundIcon="@mipmap/ic_launcher_round"
+59-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:34:9-54
+60        android:supportsRtl="true"
+60-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:35:9-35
+61        android:theme="@style/Theme.ReConnect" >
+61-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:36:9-47
+62        <activity
+62-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:38:9-48:20
+63            android:name="com.example.reconnect.MainActivity"
+63-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:39:13-41
+64            android:exported="true"
+64-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:40:13-36
+65            android:label="@string/app_name"
+65-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:41:13-45
+66            android:theme="@style/Theme.ReConnect"
+66-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:42:13-51
+67            android:windowSoftInputMode="adjustResize" >
+67-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:43:13-55
+68            <intent-filter>
+68-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:44:13-47:29
+69                <action android:name="android.intent.action.MAIN" />
+69-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:45:17-69
+69-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:45:25-66
+70
+71                <category android:name="android.intent.category.LAUNCHER" />
+71-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:46:17-77
+71-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:46:27-74
+72            </intent-filter>
+73        </activity>
+74
+75        <!-- Serviço de Escuta de Notificações -->
+76        <service
+76-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:51:9-58:19
+77            android:name="com.example.reconnect.AutomationNotificationService"
+77-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:52:13-58
+78            android:exported="true"
+78-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:54:13-36
+79            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+79-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:53:13-87
+80            <intent-filter>
+80-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:55:13-57:29
+81                <action android:name="android.service.notification.NotificationListenerService" />
+81-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:56:17-99
+81-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:56:25-96
+82            </intent-filter>
+83        </service>
+84
+85        <!-- Recetor de chamadas para capturar o número do chamador -->
+86        <receiver
+86-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:61:9-67:20
+87            android:name="com.example.reconnect.PhoneStateReceiver"
+87-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:62:13-47
+88            android:exported="true" >
+88-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:63:13-36
+89            <intent-filter>
+89-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:64:13-66:29
+90                <action android:name="android.intent.action.PHONE_STATE" />
+90-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:65:17-76
+90-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:65:25-73
+91            </intent-filter>
+92        </receiver>
+93
+94        <!-- Recetor de SMS para capturar o número do remetente -->
+95        <receiver
+95-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:70:9-77:20
+96            android:name="com.example.reconnect.SmsReceiver"
+96-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:71:13-40
+97            android:exported="true"
+97-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:73:13-36
+98            android:permission="android.permission.BROADCAST_SMS" >
+98-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:72:13-66
+99            <intent-filter>
+99-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:74:13-76:29
+100                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+100-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:75:17-82
+100-->C:\Users\Afonsinofsky\AndroidStudioProjects\ReConnect\app\src\main\AndroidManifest.xml:75:25-79
+101            </intent-filter>
+102        </receiver>
+103
+104        <activity
+104-->[androidx.compose.ui:ui-tooling-android:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\ebdb6925108d1f2ab1975ae8e3323bde\transformed\ui-tooling\AndroidManifest.xml:23:9-25:39
+105            android:name="androidx.compose.ui.tooling.PreviewActivity"
+105-->[androidx.compose.ui:ui-tooling-android:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\ebdb6925108d1f2ab1975ae8e3323bde\transformed\ui-tooling\AndroidManifest.xml:24:13-71
+106            android:exported="true" />
+106-->[androidx.compose.ui:ui-tooling-android:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\ebdb6925108d1f2ab1975ae8e3323bde\transformed\ui-tooling\AndroidManifest.xml:25:13-36
+107        <activity
+107-->[androidx.compose.ui:ui-test-manifest:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\6d8c6aa821f9ab5c975cf6d55aa10441\transformed\ui-test-manifest-1.10.4\AndroidManifest.xml:23:9-26:79
+108            android:name="androidx.activity.ComponentActivity"
+108-->[androidx.compose.ui:ui-test-manifest:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\6d8c6aa821f9ab5c975cf6d55aa10441\transformed\ui-test-manifest-1.10.4\AndroidManifest.xml:24:13-63
+109            android:exported="true"
+109-->[androidx.compose.ui:ui-test-manifest:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\6d8c6aa821f9ab5c975cf6d55aa10441\transformed\ui-test-manifest-1.10.4\AndroidManifest.xml:25:13-36
+110            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+110-->[androidx.compose.ui:ui-test-manifest:1.10.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\6d8c6aa821f9ab5c975cf6d55aa10441\transformed\ui-test-manifest-1.10.4\AndroidManifest.xml:26:13-76
+111
+112        <provider
+112-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:24:9-32:20
+113            android:name="androidx.startup.InitializationProvider"
+113-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:25:13-67
+114            android:authorities="com.example.reconnect.androidx-startup"
+114-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:26:13-68
+115            android:exported="false" >
+115-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:27:13-37
+116            <meta-data
+116-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:29:13-31:52
+117                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+117-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:30:17-75
+118                android:value="androidx.startup" />
+118-->[androidx.emoji2:emoji2:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\34f0c2591eef1460bc64ba61b5e20f28\transformed\emoji2-1.4.0\AndroidManifest.xml:31:17-49
+119            <meta-data
+119-->[androidx.lifecycle:lifecycle-process:2.9.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e5d3b316acda8c6320fe9b8ca1a3e2ac\transformed\lifecycle-process-2.9.4\AndroidManifest.xml:29:13-31:52
+120                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+120-->[androidx.lifecycle:lifecycle-process:2.9.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e5d3b316acda8c6320fe9b8ca1a3e2ac\transformed\lifecycle-process-2.9.4\AndroidManifest.xml:30:17-78
+121                android:value="androidx.startup" />
+121-->[androidx.lifecycle:lifecycle-process:2.9.4] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e5d3b316acda8c6320fe9b8ca1a3e2ac\transformed\lifecycle-process-2.9.4\AndroidManifest.xml:31:17-49
+122            <meta-data
+122-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+123                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+123-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+124                android:value="androidx.startup" />
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+125        </provider>
+126
+127        <uses-library
+127-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:23:9-25:40
+128            android:name="androidx.window.extensions"
+128-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:24:13-54
+129            android:required="false" />
+129-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:25:13-37
+130        <uses-library
+130-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:26:9-28:40
+131            android:name="androidx.window.sidecar"
+131-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:27:13-51
+132            android:required="false" />
+132-->[androidx.window:window:1.5.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\e2dcdd8cf486e33daa362a983df10ea4\transformed\window-1.5.0\AndroidManifest.xml:28:13-37
+133
+134        <receiver
+134-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+135            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+135-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+136            android:directBootAware="false"
+136-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+137            android:enabled="true"
+137-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+138            android:exported="true"
+138-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+139            android:permission="android.permission.DUMP" >
+139-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+140            <intent-filter>
+140-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+141                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+141-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+141-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+142            </intent-filter>
+143            <intent-filter>
+143-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+144                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+144-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+144-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+145            </intent-filter>
+146            <intent-filter>
+146-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+147                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+147-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+147-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+148            </intent-filter>
+149            <intent-filter>
+149-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+150                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+150-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+150-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Afonsinofsky\.gradle\caches\9.6.0\transforms\5a266574ac0d0714d4e3491c081ef77c\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+151            </intent-filter>
+152        </receiver>
+153    </application>
+154
+155</manifest>
