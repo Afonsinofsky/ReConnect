@@ -16,6 +16,7 @@
 #define motorPin 10
 #ifdef RGB_BUILTIN
 #define RGB_LED_PIN RGB_BUILTIN
+#define buttonPin 11
 #else
 #define RGB_LED_PIN 8  // GPIO 8 é o pino habitual do LED RGB em várias placas ESP32-C6
 #endif
@@ -83,7 +84,7 @@ LGFX lcd;
 LGFX_Sprite canvas(&lcd);
 
 // --- Hora inicial de arranque (ajusta aqui antes de gravar) ---
-const int START_HOUR = 11;     // 0..23
+const int START_HOUR = 11;    // 0..23
 const int START_MINUTE = 30;  // 0..59
 const int START_SECOND = 5;   // 0..59
 
@@ -100,6 +101,10 @@ uint32_t gray16(uint8_t level) {
   uint8_t v = level * 17;  // mapeia 0..15 -> 0..255
   return lcd.color888(v, v, v);
 }
+int pit = 0;
+int rol = 180;
+int ultimoEstado = HIGH;
+unsigned long ultimoClique = 0;
 
 // ------------------------------------------app setup1
 #include <NimBLEDevice.h>
@@ -241,6 +246,7 @@ void setup() {
 
   pinMode(motorPin, OUTPUT);
   digitalWrite(motorPin, LOW);
+  pinMode(buttonPin, INPUT_PULLUP);
   // ------------------app 2
 
   NimBLEDevice::init(DEVICE_NAME);
@@ -269,6 +275,8 @@ void loop() {
   static int lastSecond = -1;
   int h, m, s;
   getInternalTime(h, m, s);
+  unsigned long agora = millis();
+  int estadoAtual = digitalRead(buttonPin);
   //------------------- app 3
 
   if (!deviceConnected && oldDeviceConnected) {
@@ -281,6 +289,15 @@ void loop() {
 
   float roll = atan2(accY, accZ) * 180.0 / PI;
   float pitch = atan2(-accX, sqrt(accY * accY + accZ * accZ)) * 180.0 / PI;
+
+  if (ultimoEstado == HIGH && estadoAtual == LOW && (agora - ultimoClique > 200)) {
+    ultimoClique = agora;
+    pit=pitch;
+    rol=roll;
+    
+  }
+  ultimoEstado = estadoAtual;
+
   if (numon == true) {
     lcd.wakeup();
     canvas.pushSprite(0, 0);
@@ -292,7 +309,7 @@ void loop() {
     canvas.fillSprite(gray16(0));
     canvas.pushSprite(0, 0);
   } else {
-    if ((pitch < 40 && pitch > -40) && (roll < -140 or roll > 140)) {
+    if ((pitch < pit + 40 && pitch > pit - 40) && (rol>0 && ((roll > -rol - 40 && roll < -rol + 40) or (roll > rol - 40 && roll < rol + 40)))or(rol<0 && ((roll > rol - 40 && roll < rol + 40) or (roll > -rol - 40 && roll < -rol + 40)))) {
       if (s != lastSecond) {
         lastSecond = s;
         drawAnalogClock(h, m, s);
